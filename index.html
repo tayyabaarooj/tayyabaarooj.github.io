@@ -168,7 +168,7 @@ Developed a two stage pipeline using the Indiana University- Chest X-Rays datase
 
   <div class="language-list">
     <span class="language-tag">
-      <strong>English</strong> · C1 (IELTS 8.0)
+      <strong>English</strong> · C1, IELTS 8.0
     </span>
 
     <span class="language-tag">
@@ -211,5 +211,21 @@ Developed a two stage pipeline using the Indiana University- Chest X-Rays datase
 </p>
 </footer>
 
-  
+  <script>
+  fetch('./duolingo.json', { cache: 'no-store' })
+    .then(response => {
+      if (!response.ok) throw new Error('Stats unavailable');
+      return response.json();
+    })
+    .then(data => {
+      if (Number.isFinite(data.streak)) {
+        document.getElementById('duolingo-streak')
+          .textContent = ` · 🔥 ${data.streak}-day streak`;
+      }
+    })
+    .catch(() => {
+      console.log('Duolingo stats unavailable');
+    });
+</script>
+</body>
 </html>
