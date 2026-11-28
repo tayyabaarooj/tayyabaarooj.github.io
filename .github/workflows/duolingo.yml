@@ -1,0 +1,51 @@
+name: Update Duolingo Stats
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Duolingo statistics
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          import json
+
+          url = "https://www.duolingo.com/2017-06-30/users?username=taiebxr"
+
+          request = urllib.request.Request(
+              url,
+              headers={"User-Agent": "Mozilla/5.0"}
+          )
+
+          with urllib.request.urlopen(request, timeout=30) as response:
+              data = json.load(response)
+
+          user = data["users"][0]
+
+          stats = {
+              "streak": user.get("streak"),
+              "totalXP": user.get("totalXp")
+          }
+
+          with open("duolingo.json", "w") as file:
+              json.dump(stats, file, indent=2)
+          PY
+
+      - name: Save updated statistics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add duolingo.json
+          git diff --cached --quiet || git commit -m "Update Duolingo stats"
+          git push
